@@ -2,6 +2,8 @@
 
 Plataforma web ligera para entrenar cálculo mental rápido y repasar matemáticas básicas (**suma, resta, multiplicación y división**), con el **Profesor Tharek** guiándote paso a paso en cada error.
 
+🌐 **Pruébalo en vivo:** [https://kennywaddell.github.io/mente-agil/](https://kennywaddell.github.io/mente-agil/)
+
 Funciona 100% en el navegador (sin backend, sin bundlers pesados y con soporte offline como **PWA**).
 
 ## Características principales
