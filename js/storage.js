@@ -1,6 +1,7 @@
 (function(globalScope) {
     'use strict';
 
+    const APP_VERSION = 'v1.0.0';
     const THEME_KEY = 'mente_agil_theme';
     const RECORDS_KEY = 'mente_agil_records';
     const STATS_KEY = 'mente_agil_stats';
@@ -94,22 +95,25 @@
     }
 
     function updateRecord(config, score, timeMs, maxStreak) {
+        const safeScore = Number.isFinite(score) ? Math.max(0, Math.floor(score)) : 0;
+        const safeTime = Number.isFinite(timeMs) ? Math.max(0, timeMs) : 0;
+        const safeStreak = Number.isFinite(maxStreak) ? Math.max(0, Math.floor(maxStreak)) : 0;
         const all = loadAllRecords();
         const key = buildRecordKey(config);
         const prev = all[key];
         let isNewRecord = false;
 
         if (!prev) {
-            all[key] = { bestScore: score, bestTimeMs: timeMs, bestStreak: maxStreak };
-            isNewRecord = score > 0;
+            all[key] = { bestScore: safeScore, bestTimeMs: safeTime, bestStreak: safeStreak };
+            isNewRecord = safeScore > 0;
         } else {
-            const betterScore = score > prev.bestScore;
-            const sameScoreFaster = score > 0 && score === prev.bestScore && timeMs < prev.bestTimeMs;
-            isNewRecord = score > 0 && (betterScore || sameScoreFaster);
+            const betterScore = safeScore > prev.bestScore;
+            const sameScoreFaster = safeScore > 0 && safeScore === prev.bestScore && safeTime < prev.bestTimeMs;
+            isNewRecord = safeScore > 0 && (betterScore || sameScoreFaster);
             all[key] = {
-                bestScore: Math.max(prev.bestScore, score),
-                bestTimeMs: (score > 0 && (betterScore || sameScoreFaster || prev.bestScore === 0)) ? timeMs : prev.bestTimeMs,
-                bestStreak: Math.max(prev.bestStreak, maxStreak),
+                bestScore: Math.max(prev.bestScore, safeScore),
+                bestTimeMs: (safeScore > 0 && (betterScore || sameScoreFaster || prev.bestScore === 0)) ? safeTime : prev.bestTimeMs,
+                bestStreak: Math.max(prev.bestStreak, safeStreak),
             };
         }
 
@@ -152,12 +156,16 @@
 
     function updateGlobalStats(questionsCount, correctCount, elapsedMs, maxStreak) {
         const prev = getGlobalStats();
+        const safeQ = Number.isFinite(questionsCount) ? Math.max(0, Math.floor(questionsCount)) : 0;
+        const safeCorrect = Number.isFinite(correctCount) ? Math.min(safeQ, Math.max(0, Math.floor(correctCount))) : 0;
+        const safeTime = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0;
+        const safeStreak = Number.isFinite(maxStreak) ? Math.max(0, Math.floor(maxStreak)) : 0;
         const next = {
             sessionsCompleted: prev.sessionsCompleted + 1,
-            totalQuestionsAnswered: prev.totalQuestionsAnswered + Math.max(0, questionsCount),
-            totalCorrect: prev.totalCorrect + Math.max(0, correctCount),
-            totalTimeMs: prev.totalTimeMs + Math.max(0, elapsedMs),
-            bestGlobalStreak: Math.max(prev.bestGlobalStreak, Math.max(0, maxStreak)),
+            totalQuestionsAnswered: prev.totalQuestionsAnswered + safeQ,
+            totalCorrect: prev.totalCorrect + safeCorrect,
+            totalTimeMs: prev.totalTimeMs + safeTime,
+            bestGlobalStreak: Math.max(prev.bestGlobalStreak, safeStreak),
         };
         try {
             localStorage.setItem(STATS_KEY, JSON.stringify(next));
@@ -232,7 +240,20 @@
         return list;
     }
 
+    function resetAllProgress() {
+        try {
+            localStorage.removeItem(RECORDS_KEY);
+            localStorage.removeItem(STATS_KEY);
+            localStorage.removeItem(CONFIG_KEY);
+            localStorage.removeItem(ACHIEVEMENTS_KEY);
+        } catch (_) {
+            return false;
+        }
+        return true;
+    }
+
     const api = Object.freeze({
+        APP_VERSION,
         DEFAULT_CONFIG,
         ACHIEVEMENTS_CATALOG,
         getSavedTheme,
@@ -246,6 +267,7 @@
         updateGlobalStats,
         getUnlockedAchievements,
         evaluateAchievements,
+        resetAllProgress,
     });
 
     if (typeof module !== 'undefined' && module.exports) {

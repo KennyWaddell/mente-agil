@@ -98,6 +98,12 @@
         const logrosUnlockedLabel = document.getElementById('logros-unlocked-label');
         const logrosSummaryGrid = document.getElementById('logros-summary-grid');
         const achievementsGrid = document.getElementById('achievements-grid');
+        const appVersionEl = document.getElementById('app-version');
+        const btnResetProgress = document.getElementById('btn-reset-progress');
+        const resetProgressConfirm = document.getElementById('reset-progress-confirm');
+        const btnConfirmReset = document.getElementById('btn-confirm-reset');
+        const btnCancelReset = document.getElementById('btn-cancel-reset');
+        const resetProgressStatus = document.getElementById('reset-progress-status');
         let lastRunSummary = null;
 
         function renderLogrosView() {
@@ -136,8 +142,28 @@
             }
 
             const btnShareHist = document.getElementById('btn-share-history');
+            const startShareStatus = document.getElementById('start-share-status');
             const statsNow = typeof Storage.getGlobalStats === 'function' ? Storage.getGlobalStats() : null;
-            if (btnShareHist) btnShareHist.disabled = !statsNow || statsNow.sessionsCompleted <= 0;
+            const hasHistory = Boolean(statsNow && statsNow.sessionsCompleted > 0);
+            const emptyShareMsg = 'Completa al menos 1 reto para generar tu tarjeta de historial.';
+            if (btnShareHist) btnShareHist.disabled = !hasHistory;
+            if (startShareStatus) {
+                if (!hasHistory) startShareStatus.textContent = emptyShareMsg;
+                else if (startShareStatus.textContent === emptyShareMsg) startShareStatus.textContent = '';
+            }
+            if (btnResetProgress) {
+                const hasProgress = hasHistory || unlockedCount > 0;
+                btnResetProgress.disabled = !hasProgress;
+                if (resetProgressStatus) {
+                    const emptyResetMsg = 'Aún no tienes progreso guardado para borrar.';
+                    if (!hasProgress && !resetProgressStatus.textContent) {
+                        resetProgressStatus.className = 'reset-progress-status';
+                        resetProgressStatus.textContent = emptyResetMsg;
+                    } else if (hasProgress && resetProgressStatus.textContent === emptyResetMsg) {
+                        resetProgressStatus.textContent = '';
+                    }
+                }
+            }
 
             if (achievementsGrid) {
                 while (achievementsGrid.firstChild) achievementsGrid.removeChild(achievementsGrid.firstChild);
@@ -203,7 +229,13 @@
             if (activeView === 'entrenar' && target !== 'entrenar' && gameScreen.classList.contains('active')) {
                 returnToConfig(true);
             }
+            if (activeView === 'logros' && target !== 'logros' && resetProgressConfirm) {
+                resetProgressConfirm.classList.remove('visible');
+            }
             activeView = target;
+            if (target === 'logros') {
+                renderLogrosView();
+            }
             appViews.forEach(v => {
                 v.classList.toggle('active', v.id === `view-${target}`);
             });
@@ -814,13 +846,21 @@
         });
 
         document.addEventListener('keydown', function(e) {
-            if (activeView !== 'entrenar') return;
             if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (activeView === 'logros') {
+                if (e.key === 'Escape' && resetProgressConfirm && resetProgressConfirm.classList.contains('visible')) {
+                    e.preventDefault();
+                    resetProgressConfirm.classList.remove('visible');
+                }
+                return;
+            }
+            if (activeView !== 'entrenar') return;
             const isEnter = e.key === 'Enter' || e.code === 'NumpadEnter';
 
             if (startScreen.classList.contains('active')) {
                 if (isEnter && !btnStart.disabled) {
                     const active = document.activeElement;
+                    if (active && active.tagName === 'INPUT') return;
                     if (!active || active.tagName !== 'BUTTON' || active === btnStart) {
                         e.preventDefault();
                         restartGame();
@@ -832,6 +872,7 @@
             if (endScreen.classList.contains('active')) {
                 if (isEnter) {
                     const active = document.activeElement;
+                    if (active && active.tagName === 'INPUT') return;
                     if (!active || active.tagName !== 'BUTTON' || active === btnRestart) {
                         e.preventDefault();
                         restartGame();
@@ -894,17 +935,66 @@
 
         if (btnOpenLogros) {
             btnOpenLogros.addEventListener('click', function() {
-                renderLogrosView();
+                if (resetProgressConfirm) resetProgressConfirm.classList.remove('visible');
+                if (resetProgressStatus) resetProgressStatus.textContent = '';
                 switchView('logros', true);
             });
         }
         if (btnLogrosBack) {
             btnLogrosBack.addEventListener('click', function() {
+                if (resetProgressConfirm) resetProgressConfirm.classList.remove('visible');
                 switchView('entrenar', true);
+            });
+        }
+        if (btnResetProgress && resetProgressConfirm) {
+            btnResetProgress.addEventListener('click', function() {
+                if (resetProgressStatus) resetProgressStatus.textContent = '';
+                resetProgressConfirm.classList.add('visible');
+            });
+        }
+        if (btnCancelReset && resetProgressConfirm) {
+            btnCancelReset.addEventListener('click', function() {
+                resetProgressConfirm.classList.remove('visible');
+            });
+        }
+        if (btnConfirmReset) {
+            btnConfirmReset.addEventListener('click', function() {
+                const ok = typeof Storage.resetAllProgress === 'function' ? Storage.resetAllProgress() : false;
+                if (!ok) {
+                    if (resetProgressConfirm) resetProgressConfirm.classList.remove('visible');
+                    if (resetProgressStatus) {
+                        resetProgressStatus.className = 'reset-progress-status is-error';
+                        resetProgressStatus.textContent = '❌ No se pudo borrar el progreso (almacenamiento bloqueado).';
+                    }
+                    return;
+                }
+                lastRunSummary = null;
+                clearPendingTimer();
+                stopClock();
+                const shareStatusEl = document.getElementById('share-card-status');
+                const startShareStatusEl = document.getElementById('start-share-status');
+                const shareNickEl = document.getElementById('share-nickname');
+                const startShareNickEl = document.getElementById('start-share-nickname');
+                if (shareStatusEl) shareStatusEl.textContent = '';
+                if (startShareStatusEl) startShareStatusEl.textContent = '';
+                if (shareNickEl) shareNickEl.value = '';
+                if (startShareNickEl) startShareNickEl.value = '';
+                applyConfigToUI(Storage.DEFAULT_CONFIG);
+                updateRecordPreview();
+                renderLogrosView();
+                showScreen(startScreen);
+                if (resetProgressConfirm) resetProgressConfirm.classList.remove('visible');
+                if (resetProgressStatus) {
+                    resetProgressStatus.className = 'reset-progress-status';
+                    resetProgressStatus.textContent = '✅ Progreso borrado. ¡Todo listo para empezar de cero!';
+                }
             });
         }
 
         // Init
+        if (appVersionEl && Storage.APP_VERSION) {
+            appVersionEl.textContent = Storage.APP_VERSION;
+        }
         applyTheme(Storage.getSavedTheme(), false);
         setRandomTharekIntro();
         applyConfigToUI();

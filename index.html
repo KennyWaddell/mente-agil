@@ -505,17 +505,32 @@
                 <article class="trick-card">
                     <h2>📸 Comparte tu historial en UHD</h2>
                     <p class="trick-desc">Genera una tarjeta vertical en alta calidad (2160×2700) con tus estadísticas acumuladas para WhatsApp o redes.</p>
+                    <label class="input-label" for="start-share-nickname">Tu nombre o apodo (opcional)</label>
                     <div class="share-card-row">
-                        <input type="text" class="answer-input" id="start-share-nickname" maxlength="24" placeholder="Tu nombre o apodo (opcional)" autocomplete="off">
+                        <input type="text" class="answer-input" id="start-share-nickname" maxlength="24" placeholder="Ej: Kenny" autocomplete="off">
                         <button type="button" class="btn-secondary" id="btn-share-history">📸 Compartir historial UHD</button>
                     </div>
                     <p class="share-card-status" id="start-share-status" aria-live="polite"></p>
+                </article>
+
+                <article class="trick-card reset-progress-card">
+                    <h2>🧹 Reiniciar progreso</h2>
+                    <p class="trick-desc">Borra tu historial, récords, medallas y configuración guardada para empezar de cero. Tu preferencia de modo claro/oscuro se mantiene.</p>
+                    <button type="button" class="btn-danger-outline" id="btn-reset-progress">🗑️ Borrar todo mi progreso</button>
+                    <div class="reset-confirm" id="reset-progress-confirm" role="alertdialog" aria-labelledby="reset-confirm-text">
+                        <span class="reset-confirm-text" id="reset-confirm-text">¿Seguro que deseas borrar todo tu progreso? Esta acción no se puede deshacer.</span>
+                        <div class="reset-confirm-actions">
+                            <button type="button" class="btn-danger-solid" id="btn-confirm-reset">Sí, borrar todo</button>
+                            <button type="button" class="btn-cancel-exit" id="btn-cancel-reset">Cancelar</button>
+                        </div>
+                    </div>
+                    <p class="reset-progress-status" id="reset-progress-status" aria-live="polite"></p>
                 </article>
             </section>
         </main>
 
         <footer class="app-footer">
-            Mente Ágil · Licencia GPLv3 · Creado por
+            Mente Ágil <span class="app-version" id="app-version">v1.0.0</span> · Licencia GPLv3 · Creado por
             <a href="https://github.com/KennyWaddell/" target="_blank" rel="noopener noreferrer">Kenny Waddell</a>
         </footer>
     </div>

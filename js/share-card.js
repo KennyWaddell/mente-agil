@@ -7,7 +7,7 @@
 
     function sanitizeNickname(raw) {
         if (typeof raw !== 'string') return '';
-        return raw.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 24);
+        return raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
     }
 
     function roundRectPath(ctx, x, y, w, h, r) {

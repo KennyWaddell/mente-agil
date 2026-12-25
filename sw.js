@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'mente-agil-v5';
+const CACHE_NAME = 'mente-agil-v10';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -48,6 +48,7 @@ self.addEventListener('fetch', function(event) {
 
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
     event.respondWith(
         caches.match(req).then(function(cached) {
@@ -58,8 +59,8 @@ self.addEventListener('fetch', function(event) {
                 }
                 const clone = response.clone();
                 caches.open(CACHE_NAME).then(function(cache) {
-                    cache.put(req, clone);
-                });
+                    return cache.put(req, clone);
+                }).catch(function() {});
                 return response;
             }).catch(function() {
                 if (req.mode === 'navigate') {
