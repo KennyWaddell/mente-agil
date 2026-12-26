@@ -132,11 +132,11 @@
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 42px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(label, x + w / 2, y + 86);
+        ctx.fillText(label, x + w / 2, y + 86, w - 64);
 
         ctx.fillStyle = accent || '#f8fafc';
         ctx.font = '800 84px system-ui, -apple-system, sans-serif';
-        ctx.fillText(value, x + w / 2, y + 195);
+        ctx.fillText(value, x + w / 2, y + 195, w - 64);
     }
 
     function renderShareCardToCanvas(canvas, summary, globalStats, rawNickname) {
@@ -182,21 +182,29 @@
 
         ctx.fillStyle = '#f8fafc';
         ctx.font = '700 58px system-ui, -apple-system, sans-serif';
-        ctx.fillText(nick, CARD_WIDTH / 2, 704);
+        ctx.fillText(nick, CARD_WIDTH / 2, 704, CARD_WIDTH - 620);
 
         // Hero score
-        const pct = Math.max(0, Math.min(100, Number(summary.pct) || 0));
+        const safeSummary = summary && typeof summary === 'object' ? summary : {};
+        const pct = Math.max(0, Math.min(100, Number.isFinite(Number(safeSummary.pct)) ? Math.round(Number(safeSummary.pct)) : 0));
+        const correctCount = Number.isFinite(Number(safeSummary.correctCount)) ? Math.max(0, Math.floor(Number(safeSummary.correctCount))) : 0;
+        const totalCount = Number.isFinite(Number(safeSummary.totalCount)) ? Math.max(0, Math.floor(Number(safeSummary.totalCount))) : 0;
+        const maxStreak = Number.isFinite(Number(safeSummary.maxStreak)) ? Math.max(0, Math.floor(Number(safeSummary.maxStreak))) : 0;
+        const levelLabel = typeof safeSummary.levelLabel === 'string' && safeSummary.levelLabel.trim() ? safeSummary.levelLabel.trim() : 'Mente Ágil';
+        const opLabel = typeof safeSummary.opLabel === 'string' && safeSummary.opLabel.trim() ? safeSummary.opLabel.trim() : 'Cálculo mental';
+        const timeText = typeof safeSummary.timeText === 'string' && safeSummary.timeText.trim() ? safeSummary.timeText.trim() : '00:00';
+
         ctx.fillStyle = pct >= 75 ? '#34d399' : '#fbbf24';
         ctx.font = '900 220px system-ui, -apple-system, sans-serif';
         ctx.fillText(`${pct}%`, CARD_WIDTH / 2, 1020);
 
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '700 56px system-ui, -apple-system, sans-serif';
-        ctx.fillText(`${summary.correctCount} de ${summary.totalCount} aciertos`, CARD_WIDTH / 2, 1115);
+        ctx.fillText(`${correctCount} de ${totalCount} aciertos`, CARD_WIDTH / 2, 1115, CARD_WIDTH - 240);
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 44px system-ui, -apple-system, sans-serif';
-        ctx.fillText(`${summary.levelLabel} · ${summary.opLabel}`, CARD_WIDTH / 2, 1195);
+        ctx.fillText(`${levelLabel} · ${opLabel}`, CARD_WIDTH / 2, 1195, CARD_WIDTH - 240);
 
         // 2x2 Metrics grid
         const boxW = 880;
@@ -207,11 +215,12 @@
         const row1Y = 1310;
         const row2Y = row1Y + boxH + 64;
 
-        const sessions = globalStats ? Number(globalStats.sessionsCompleted || 0) : 1;
-        const totalMin = globalStats ? Math.max(1, Math.round((Number(globalStats.totalTimeMs || 0)) / 60000)) : 1;
+        const sessions = globalStats && Number.isFinite(Number(globalStats.sessionsCompleted)) ? Math.max(0, Math.floor(Number(globalStats.sessionsCompleted))) : 1;
+        const totalMs = globalStats && Number.isFinite(Number(globalStats.totalTimeMs)) ? Math.max(0, Number(globalStats.totalTimeMs)) : 0;
+        const totalMin = totalMs > 0 ? Math.max(1, Math.round(totalMs / 60000)) : 0;
 
-        drawMetricBox(ctx, leftX, row1Y, boxW, boxH, 'Tiempo del reto', summary.timeText || '00:00', '#38bdf8');
-        drawMetricBox(ctx, rightX, row1Y, boxW, boxH, 'Mejor racha', `${summary.maxStreak || 0} seguidas`, '#fbbf24');
+        drawMetricBox(ctx, leftX, row1Y, boxW, boxH, 'Tiempo del reto', timeText, '#38bdf8');
+        drawMetricBox(ctx, rightX, row1Y, boxW, boxH, 'Mejor racha', `${maxStreak} seguidas`, '#fbbf24');
         drawMetricBox(ctx, leftX, row2Y, boxW, boxH, 'Retos completados', String(sessions), '#34d399');
         drawMetricBox(ctx, rightX, row2Y, boxW, boxH, 'Tiempo acumulado', `${totalMin} min`, '#c084fc');
 
@@ -285,16 +294,21 @@
                     }
                 }
 
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = fileName;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                setTimeout(() => URL.revokeObjectURL(url), 4000);
-                if (onStatus) onStatus('Tarjeta UHD (2160×2700) descargada como mente-agil-logro.png.');
-                resolve(true);
+                try {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    if (onStatus) onStatus('Tarjeta UHD (2160×2700) descargada como mente-agil-logro.png.');
+                    resolve(true);
+                } catch (_) {
+                    if (onStatus) onStatus('No se pudo descargar la imagen en este navegador.');
+                    resolve(false);
+                }
             }, 'image/png');
         });
     }

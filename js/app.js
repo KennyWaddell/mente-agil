@@ -70,7 +70,7 @@
             level: null,
             mode: null,
             operationType: null,
-            totalQuestions: 50,
+            totalQuestions: 15,
             allowNegatives: false,
             currentQuestionIndex: 0,
             correctAnswers: 0,
@@ -638,7 +638,11 @@
             }
 
             tharekSummaryText.appendChild(
-                document.createTextNode(`«Aquí tienes los ${gameState.mistakes.length} fallos de esta ronda. Léelos con calma: entender el truco vale más que memorizar».`)
+                document.createTextNode(
+                    gameState.mistakes.length === 1
+                        ? '«Aquí tienes el único fallo de esta ronda. Léelo con calma: entender el truco vale más que memorizar».'
+                        : `«Aquí tienes los ${gameState.mistakes.length} fallos de esta ronda. Léelos con calma: entender el truco vale más que memorizar».`
+                )
             );
 
             for (const item of gameState.mistakes) {
@@ -763,25 +767,10 @@
             deferredAdvance = false;
             hideExitConfirm();
             if (!preserveSelections) {
-                allSelectBtns.forEach(b => {
-                    if (b.dataset.group === 'count') {
-                        const isDefault = b.dataset.count === '50';
-                        b.classList.toggle('selected', isDefault);
-                        b.setAttribute('aria-pressed', String(isDefault));
-                    } else {
-                        b.classList.remove('selected');
-                        b.setAttribute('aria-pressed', 'false');
-                    }
-                });
-                gameState.level = null;
-                gameState.mode = null;
-                gameState.operationType = null;
-                gameState.totalQuestions = 50;
-                gameState.allowNegatives = false;
-                btnToggleNeg.setAttribute('aria-pressed', 'false');
-                btnToggleNeg.textContent = 'Desactivado';
+                applyConfigToUI(typeof Storage.getSavedConfig === 'function' ? Storage.getSavedConfig() : Storage.DEFAULT_CONFIG);
+            } else {
+                updateStartHint();
             }
-            updateStartHint();
             setRandomTharekIntro();
             showScreen(startScreen);
         }

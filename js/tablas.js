@@ -167,35 +167,47 @@
             }
         }
 
-        function renderSelector() {
+        const selectorBtns = [];
+
+        function updateSelectorState() {
+            selectorBtns.forEach(entry => {
+                const isSel = entry.value === selectedTable;
+                entry.btn.classList.toggle('selected', isSel);
+                entry.btn.setAttribute('aria-pressed', String(isSel));
+            });
+        }
+
+        function initSelector() {
             while (selectorGrid.firstChild) selectorGrid.removeChild(selectorGrid.firstChild);
+            selectorBtns.length = 0;
             for (let n = 1; n <= 20; n++) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'btn-table-num' + (n === selectedTable ? ' selected' : '');
+                btn.className = 'btn-table-num';
                 btn.textContent = String(n);
-                btn.setAttribute('aria-pressed', String(n === selectedTable));
                 btn.setAttribute('aria-label', `Tabla del ${n}`);
                 btn.addEventListener('click', function() {
                     selectedTable = n;
-                    renderSelector();
+                    updateSelectorState();
                     renderStudyTable();
                     if (activeTabMode === 'practice') startPracticeQuiz();
                 });
                 selectorGrid.appendChild(btn);
+                selectorBtns.push({ value: n, btn });
             }
             const mixBtn = document.createElement('button');
             mixBtn.type = 'button';
-            mixBtn.className = 'btn-table-num btn-table-mix' + (selectedTable === 'mix' ? ' selected' : '');
+            mixBtn.className = 'btn-table-num btn-table-mix';
             mixBtn.textContent = '🔀 Mezclar todas las tablas (1–20)';
-            mixBtn.setAttribute('aria-pressed', String(selectedTable === 'mix'));
             mixBtn.addEventListener('click', function() {
                 selectedTable = 'mix';
-                renderSelector();
+                updateSelectorState();
                 renderStudyTable();
                 if (activeTabMode === 'practice') startPracticeQuiz();
             });
             selectorGrid.appendChild(mixBtn);
+            selectorBtns.push({ value: 'mix', btn: mixBtn });
+            updateSelectorState();
         }
 
         function renderStudyTable() {
@@ -349,10 +361,16 @@
 
         function checkQuizWritten() {
             if (quizState.locked || activeTabMode !== 'practice') return;
+            const hasBadInput = Boolean(quizInput.validity && quizInput.validity.badInput);
             const raw = quizInput.value.trim();
-            if (!/^\d+$/.test(raw)) {
+            if (!hasBadInput && raw === '') {
+                quizInput.focus();
+                return;
+            }
+            if (hasBadInput || !/^\d+$/.test(raw)) {
                 quizFeedbackEl.textContent = '⚠️ Ingresa un número entero positivo.';
                 quizFeedbackEl.className = 'feedback-msg incorrect';
+                quizInput.value = '';
                 quizInput.focus();
                 return;
             }
@@ -454,8 +472,9 @@
             if (activeTabMode !== 'practice') return;
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             if ((e.key === 'Enter' || e.code === 'NumpadEnter') && quizState.locked) {
+                const active = document.activeElement;
+                if (active && active.tagName === 'INPUT') return;
                 if (quizState.index >= QUIZ_TOTAL) {
-                    const active = document.activeElement;
                     if (!active || active.tagName !== 'BUTTON' || active === btnQuizRestart) {
                         e.preventDefault();
                         startPracticeQuiz();
@@ -518,7 +537,7 @@
             render();
         }
 
-        renderSelector();
+        initSelector();
         renderStudyTable();
         renderReferenceTables();
         setupExtraQuiz(PERCENT_QUIZ, pctQEl, pctOptsEl, pctFeedbackEl, btnPctNext);

@@ -1,4 +1,4 @@
-# 🧠 Mente Ágil
+# 🧠 Mente Ágil `v1.0.0`
 
 Plataforma web ligera para entrenar cálculo mental rápido y repasar matemáticas básicas (**suma, resta, multiplicación y división**), con el **Profesor Tharek** guiándote paso a paso en cada error.
 
@@ -28,7 +28,7 @@ Funciona 100% en el navegador (sin backend, sin bundlers pesados y con soporte o
 - **20 problemas cotidianos en Bs.** resueltos paso a paso y filtrables por categoría (*Dinero y cuentas*, *Compras y cocina*, *Tiempo y viajes*).
 
 ### 🏆 Logros y Tarjeta UHD
-- **8 medallas desbloqueables** (`Primer Paso`, `Racha de Fuego`, `Imparable`, `Precisión Quirúrgica`, `Perfección Absoluta`, `Constancia`, `Centenario` y `Leyenda de Tharek`).
+- **8 medallas desbloqueables** (`Primer Paso`, `Racha de Fuego`, `Imparable`, `Precisión Quirúrgica`, `Perfección Absoluta`, `Constancia`, `Centenario` y `Leyenda de Tharek`) y opción para reiniciar todo el progreso conservando el tema visual.
 - **Tarjeta UHD (`2160×2700` PNG)** generada en `<canvas>` para compartir tus resultados o tu historial acumulado en WhatsApp y redes.
 
 ### 📱 PWA, Accesibilidad y Rendimiento

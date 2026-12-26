@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'mente-agil-v10';
+const CACHE_NAME = 'mente-agil-v11';
 const STATIC_ASSETS = [
     './',
     './index.html',

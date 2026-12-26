@@ -4,3 +4,9 @@ Thumbs.db
 .vscode/
 .idea/
 node_modules/
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+cookies.txt

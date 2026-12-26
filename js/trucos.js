@@ -4,7 +4,7 @@
     const UNITS = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
     const TEENS = [
         'diez', 'once', 'doce', 'trece', 'catorce', 'quince',
-        'dieciséis', 'diecinueve'.replace('diecinueve', 'diecisiete'), 'dieciocho', 'diecinueve'
+        'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'
     ];
     const TWENTIES = [
         'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro',
@@ -476,11 +476,11 @@
             slice.forEach((myth, idx) => {
                 const article = document.createElement('article');
                 article.className = 'myth-item';
-                const h4 = document.createElement('h4');
-                h4.textContent = `${start + idx + 1}. ${myth.title}`;
+                const h3 = document.createElement('h3');
+                h3.textContent = `${start + idx + 1}. ${myth.title}`;
                 const p = document.createElement('p');
                 p.textContent = myth.body;
-                article.appendChild(h4);
+                article.appendChild(h3);
                 article.appendChild(p);
                 mythsGridEl.appendChild(article);
             });
